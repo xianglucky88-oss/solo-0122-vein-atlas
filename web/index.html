@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叶脉拓扑台</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<body><main><header><p>背照图像测量</p><h1>叶脉拓扑台</h1><p>将背照灰度中的暗脉线提取为中心线和拓扑图。保留环路，检查短刺和实测长度。</p></header>
+<section id="workspace" class="workspace" aria-label="操作区">
+<section class="visual"><canvas id="preview" width="820" height="480" role="img" aria-label="结果预览"></canvas><p id="inspect"></p><div class="toolbar"><label>图层 <select id="view"><option value="graph">拓扑证据</option><option value="raw">原始灰图</option><option value="mask">保留区域</option><option value="thin">细化掩膜</option></select></label></div></section>
+<section class="controls"><h2>操作</h2><div class="toolbar"><button id="demo" type="button">载入示例</button><label class="file">导入 JSON<input id="load" type="file" accept=".json,application/json"></label></div>
+<label class="file">导入 PGM<input id="pgm" type="file" accept=".pgm"></label><div class="fields"><label>强阈值<input type="number" id="lower" min="0" max="254" step="1" value="103" required></label><label>弱阈值<input type="number" id="upper" min="1" max="254" step="1" value="185" required></label><label>短刺长度（px）<input type="number" id="spur" min="0" max="50" step="0.1" value="6" required></label><label>像素间距（mm）<input type="number" id="mm" min="0.001" max="100" step="0.001" value="0.12" required></label></div><div class="actions"><button type="button" id="apply" class="primary">提取脉线</button><button type="button" id="svg">下载路径 SVG</button><button type="button" id="json">下载拓扑 JSON</button></div><dl id="metrics" aria-label="结果摘要"></dl></section></section>
+<p id="status" role="status" aria-live="polite">正在载入示例</p>
+<section class="evidence" aria-label="结果明细"><h2>结果明细</h2><div class="table-wrap"><table id="evidence"></table></div></section>
+</main></body></html>

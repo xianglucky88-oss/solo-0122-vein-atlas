@@ -1,0 +1,411 @@
+{
+  "project_shape": "fullstack",
+  "name": "叶脉拓扑台",
+  "modules": [
+    {
+      "id": "raster",
+      "path": "domain/raster.js",
+      "symbols": [
+        "raster"
+      ],
+      "used_by": [
+        "input",
+        "threshold"
+      ],
+      "responsibility": "装入限定尺寸灰度图及量测配置。用强种子推动弱灰度区域的迟滞保留"
+    },
+    {
+      "id": "options",
+      "path": "domain/options.js",
+      "symbols": [
+        "options"
+      ],
+      "used_by": [
+        "input"
+      ],
+      "responsibility": "装入限定尺寸灰度图及量测配置"
+    },
+    {
+      "id": "run",
+      "path": "domain/run.js",
+      "symbols": [
+        "run"
+      ],
+      "used_by": [
+        "input",
+        "threshold",
+        "skeleton",
+        "adjacency",
+        "junctions",
+        "cycles",
+        "prune",
+        "groups",
+        "scale",
+        "export"
+      ],
+      "responsibility": "驱动该仓对外前端和 API 的领域计算，组装呈现及导出结果"
+    },
+    {
+      "id": "hysteresis",
+      "path": "domain/hysteresis.js",
+      "symbols": [
+        "hysteresis"
+      ],
+      "used_by": [
+        "threshold"
+      ],
+      "responsibility": "用强种子推动弱灰度区域的迟滞保留"
+    },
+    {
+      "id": "grid",
+      "path": "domain/grid.js",
+      "symbols": [
+        "stencil",
+        "xy"
+      ],
+      "used_by": [
+        "threshold",
+        "skeleton",
+        "scale",
+        "export"
+      ],
+      "responsibility": "用强种子推动弱灰度区域的迟滞保留。交替删除边缘像素得到单像素脉线。把路径像素长转成毫米并保留像素证据。导出中心线 SVG 和图的结构信息"
+    },
+    {
+      "id": "skeleton",
+      "path": "domain/skeleton.js",
+      "symbols": [
+        "skeleton"
+      ],
+      "used_by": [
+        "skeleton"
+      ],
+      "responsibility": "交替删除边缘像素得到单像素脉线"
+    },
+    {
+      "id": "thin-pass",
+      "path": "domain/thin-pass.js",
+      "symbols": [
+        "thinPass"
+      ],
+      "used_by": [
+        "skeleton"
+      ],
+      "responsibility": "交替删除边缘像素得到单像素脉线"
+    },
+    {
+      "id": "adjacency",
+      "path": "domain/adjacency.js",
+      "symbols": [
+        "adjacency"
+      ],
+      "used_by": [
+        "adjacency"
+      ],
+      "responsibility": "把像素邻接转换为脉线路径"
+    },
+    {
+      "id": "network",
+      "path": "domain/network.js",
+      "symbols": [
+        "network"
+      ],
+      "used_by": [
+        "adjacency",
+        "junctions",
+        "cycles",
+        "prune"
+      ],
+      "responsibility": "把像素邻接转换为脉线路径。识别端点与多度汇点并输出路线。识别网络闭合路径与自回边。按路径像素长去除符合阈值的末端短刺"
+    },
+    {
+      "id": "path-trace",
+      "path": "domain/path-trace.js",
+      "symbols": [
+        "pathTracer"
+      ],
+      "used_by": [
+        "adjacency",
+        "junctions",
+        "cycles"
+      ],
+      "responsibility": "把像素邻接转换为脉线路径。识别端点与多度汇点并输出路线。识别网络闭合路径与自回边"
+    },
+    {
+      "id": "report",
+      "path": "domain/report.js",
+      "symbols": [
+        "reportGraph"
+      ],
+      "used_by": [
+        "junctions",
+        "groups",
+        "scale",
+        "export"
+      ],
+      "responsibility": "识别端点与多度汇点并输出路线。统计最终图分量和环量。把路径像素长转成毫米并保留像素证据。导出中心线 SVG 和图的结构信息"
+    },
+    {
+      "id": "components",
+      "path": "domain/components.js",
+      "symbols": [
+        "components"
+      ],
+      "used_by": [
+        "cycles",
+        "groups"
+      ],
+      "responsibility": "识别网络闭合路径与自回边。统计最终图分量和环量"
+    },
+    {
+      "id": "prune",
+      "path": "domain/prune.js",
+      "symbols": [
+        "prune"
+      ],
+      "used_by": [
+        "prune",
+        "groups"
+      ],
+      "responsibility": "按路径像素长去除符合阈值的末端短刺。统计最终图分量和环量"
+    },
+    {
+      "id": "measure",
+      "path": "domain/measure.js",
+      "symbols": [
+        "lengthOf"
+      ],
+      "used_by": [
+        "prune",
+        "scale"
+      ],
+      "responsibility": "按路径像素长去除符合阈值的末端短刺。把路径像素长转成毫米并保留像素证据"
+    },
+    {
+      "id": "graph-svg",
+      "path": "domain/graph-svg.js",
+      "symbols": [
+        "graphSvg"
+      ],
+      "used_by": [
+        "export"
+      ],
+      "responsibility": "导出中心线 SVG 和图的结构信息"
+    },
+    {
+      "id": "http",
+      "path": "server/routes.js",
+      "responsibility": "分发静态资源、返回示例和运行结果，将输入错误变成 HTTP 响应"
+    },
+    {
+      "id": "browser",
+      "path": "web/app.js",
+      "responsibility": "从用户控件或文件接收输入，呈现领域输出并发起下载"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "input",
+      "name": "亮暗阈值",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "raster",
+        "options",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 raster、options、run 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "装入限定尺寸灰度图及量测配置",
+      "failure": "像素数、灰度或阈值不合约时拒绝",
+      "verification": "node tools/check.js input"
+    },
+    {
+      "id": "threshold",
+      "name": "连通掩膜",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "hysteresis",
+        "grid",
+        "raster",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 hysteresis、stencil、raster 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "用强种子推动弱灰度区域的迟滞保留",
+      "failure": "孤立弱点保持在区域外",
+      "verification": "node tools/check.js threshold"
+    },
+    {
+      "id": "skeleton",
+      "name": "细化",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "skeleton",
+        "thin-pass",
+        "grid",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 skeleton、thinPass、stencil 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "交替删除边缘像素得到单像素脉线",
+      "failure": "维持短分支与环的连通关系",
+      "verification": "node tools/check.js skeleton"
+    },
+    {
+      "id": "adjacency",
+      "name": "像素邻接",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "adjacency",
+        "network",
+        "path-trace",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 adjacency、network、pathTracer 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "把像素邻接转换为脉线路径",
+      "failure": "正交已有连边时抑制构造假的对角小环",
+      "verification": "node tools/check.js adjacency"
+    },
+    {
+      "id": "junctions",
+      "name": "端点节点",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "network",
+        "path-trace",
+        "report",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 network、pathTracer、reportGraph 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "识别端点与多度汇点并输出路线",
+      "failure": "路径端点和度数在明细内保持可复核",
+      "verification": "node tools/check.js junctions"
+    },
+    {
+      "id": "cycles",
+      "name": "闭环",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "components",
+        "network",
+        "path-trace",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 components、network、pathTracer 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "识别网络闭合路径与自回边",
+      "failure": "短刺阈值变化不应删掉完整闭环",
+      "verification": "node tools/check.js cycles"
+    },
+    {
+      "id": "prune",
+      "name": "短刺处置",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "prune",
+        "measure",
+        "network",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 prune、lengthOf、network 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "按路径像素长去除符合阈值的末端短刺",
+      "failure": "有效环路与主网保留",
+      "verification": "node tools/check.js prune"
+    },
+    {
+      "id": "groups",
+      "name": "网络分量",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "components",
+        "report",
+        "prune",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 components、reportGraph、prune 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "统计最终图分量和环量",
+      "failure": "输入没有脉线时返回空网络",
+      "verification": "node tools/check.js groups"
+    },
+    {
+      "id": "scale",
+      "name": "标尺",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "measure",
+        "report",
+        "grid",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 lengthOf、reportGraph、xy 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "把路径像素长转成毫米并保留像素证据",
+      "failure": "统一标尺变化只影响物理结果",
+      "verification": "node tools/check.js scale"
+    },
+    {
+      "id": "export",
+      "name": "路径矢量",
+      "entry": "POST /api/vein-atlas/run",
+      "module_ids": [
+        "graph-svg",
+        "report",
+        "grid",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 graphSvg、reportGraph、xy 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "导出中心线 SVG 和图的结构信息",
+      "failure": "多次执行相同输入时节点和路径可比对",
+      "verification": "node tools/check.js export"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "装入限定尺寸灰度图及量测配置",
+      "用强种子推动弱灰度区域的迟滞保留",
+      "交替删除边缘像素得到单像素脉线",
+      "把像素邻接转换为脉线路径",
+      "识别端点与多度汇点并输出路线",
+      "识别网络闭合路径与自回边",
+      "按路径像素长去除符合阈值的末端短刺",
+      "统计最终图分量和环量",
+      "把路径像素长转成毫米并保留像素证据",
+      "导出中心线 SVG 和图的结构信息"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "solo-0122-vein-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/main.js",
+    "build": "node tools/build.js",
+    "check": "node tools/check.js"
+  }
+}
