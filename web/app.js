@@ -1,3 +1,4 @@
+import { mountAnalysis } from './analysis-panel.js';
 import { fetchDemo, submit } from './api.js';
 import { byId } from './dom.js';
 import { exclusive } from './busy.js';
@@ -47,3 +48,5 @@ canvas.onclick = event => {
   byId('inspect').textContent = `像素 (${u}, ${v}) · 灰度 ${result.image.pixels[i]} · ${result.thin[i] ? '中心线' : '中心线外'}${node ? ` · 节点 ${node.id} · 度数 ${node.degree}` : ''}`;
 };
 reset();
+
+mountAnalysis({ hidden: ['image'], fromCurrent: () => result && ({ image: result.image, settings: preferences() }) });

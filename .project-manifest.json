@@ -201,6 +201,64 @@
       "id": "browser",
       "path": "web/app.js",
       "responsibility": "从用户控件或文件接收输入，呈现领域输出并发起下载"
+    },
+    {
+      "id": "analysis",
+      "path": "domain/analysis.js",
+      "symbols": [
+        "analyze",
+        "example"
+      ],
+      "used_by": [
+        "route-split-anchors",
+        "route-around-loop",
+        "route-isolation",
+        "route-reversal"
+      ],
+      "responsibility": "核验请求并编排沿脉测距"
+    },
+    {
+      "id": "route-graph",
+      "path": "domain/route-graph.js",
+      "symbols": [
+        "snapAnchor",
+        "splitNetwork"
+      ],
+      "used_by": [
+        "route-split-anchors",
+        "route-around-loop",
+        "route-isolation",
+        "route-reversal"
+      ],
+      "responsibility": "锚点吸附、脉段分割和排除"
+    },
+    {
+      "id": "shortest-route",
+      "path": "domain/shortest-route.js",
+      "symbols": [
+        "shortestRoute"
+      ],
+      "used_by": [
+        "route-split-anchors",
+        "route-around-loop",
+        "route-isolation",
+        "route-reversal"
+      ],
+      "responsibility": "在加权脉段上求路径并串回像素序列"
+    },
+    {
+      "id": "route-queue",
+      "path": "domain/route-queue.js",
+      "symbols": [
+        "RouteQueue"
+      ],
+      "used_by": [
+        "route-split-anchors",
+        "route-around-loop",
+        "route-isolation",
+        "route-reversal"
+      ],
+      "responsibility": "按累计长度排列搜索前沿"
     }
   ],
   "workflows": [
@@ -392,6 +450,94 @@
       "success": "导出中心线 SVG 和图的结构信息",
       "failure": "多次执行相同输入时节点和路径可比对",
       "verification": "node tools/check.js export"
+    },
+    {
+      "id": "route-split-anchors",
+      "name": "脉段内量测",
+      "entry": "POST /api/vein-atlas/analysis",
+      "module_ids": [
+        "analysis",
+        "route-graph",
+        "shortest-route",
+        "route-queue",
+        "run",
+        "prune",
+        "graph-svg"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "在剪枝后的中心线图中找实际可通行的最短测量路线",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "返回从端点像素出发的毫米量测",
+      "failure": "不能把内部锚点强行移动到交汇节点",
+      "verification": "node tools/check.js route-split-anchors"
+    },
+    {
+      "id": "route-around-loop",
+      "name": "脉段排除",
+      "entry": "POST /api/vein-atlas/analysis",
+      "module_ids": [
+        "analysis",
+        "route-graph",
+        "shortest-route",
+        "route-queue",
+        "run",
+        "prune",
+        "graph-svg"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "在剪枝后的中心线图中找实际可通行的最短测量路线",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "封闭主脉段后在保留环上绕行",
+      "failure": "不得把被排除段放进结果",
+      "verification": "node tools/check.js route-around-loop"
+    },
+    {
+      "id": "route-isolation",
+      "name": "路由失败",
+      "entry": "POST /api/vein-atlas/analysis",
+      "module_ids": [
+        "analysis",
+        "route-graph",
+        "shortest-route",
+        "route-queue",
+        "run",
+        "prune",
+        "graph-svg"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "在剪枝后的中心线图中找实际可通行的最短测量路线",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "区分独立锚定失败与路径断开",
+      "failure": "排除操作不中途改动已吸附的锚点",
+      "verification": "node tools/check.js route-isolation"
+    },
+    {
+      "id": "route-reversal",
+      "name": "反向量测",
+      "entry": "POST /api/vein-atlas/analysis",
+      "module_ids": [
+        "analysis",
+        "route-graph",
+        "shortest-route",
+        "route-queue",
+        "run",
+        "prune",
+        "graph-svg"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "在剪枝后的中心线图中找实际可通行的最短测量路线",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "反向选点保留长度并返回反向像素",
+      "failure": "方向改变后叠图和测量值仍相符",
+      "verification": "node tools/check.js route-reversal"
     }
   ],
   "complexity": {
@@ -405,7 +551,11 @@
       "按路径像素长去除符合阈值的末端短刺",
       "统计最终图分量和环量",
       "把路径像素长转成毫米并保留像素证据",
-      "导出中心线 SVG 和图的结构信息"
+      "导出中心线 SVG 和图的结构信息",
+      "在剪枝后的中心线图中找实际可通行的最短测量路线",
+      "锚点吸附、脉段分割和排除",
+      "在加权脉段上求路径并串回像素序列",
+      "按累计长度排列搜索前沿"
     ]
   }
 }

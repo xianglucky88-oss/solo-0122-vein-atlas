@@ -51,6 +51,22 @@
     {
       "workflow_id": "export",
       "command": "node tools/check.js export"
+    },
+    {
+      "workflow_id": "route-split-anchors",
+      "command": "node tools/check.js route-split-anchors"
+    },
+    {
+      "workflow_id": "route-around-loop",
+      "command": "node tools/check.js route-around-loop"
+    },
+    {
+      "workflow_id": "route-isolation",
+      "command": "node tools/check.js route-isolation"
+    },
+    {
+      "workflow_id": "route-reversal",
+      "command": "node tools/check.js route-reversal"
     }
   ]
 }

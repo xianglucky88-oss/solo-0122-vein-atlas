@@ -32,8 +32,15 @@
 | 标尺 | 把路径像素长转成毫米并保留像素证据 | 统一标尺变化只影响物理结果 | `node tools/check.js scale` |
 | 路径矢量 | 导出中心线 SVG 和图的结构信息 | 多次执行相同输入时节点和路径可比对 | `node tools/check.js export` |
 
+| 脉段内量测 | 返回从端点像素出发的毫米量测 | 不能把内部锚点强行移动到交汇节点 | `node tools/check.js route-split-anchors` |
+| 脉段排除 | 封闭主脉段后在保留环上绕行 | 不得把被排除段放进结果 | `node tools/check.js route-around-loop` |
+| 路由失败 | 区分独立锚定失败与路径断开 | 排除操作不中途改动已吸附的锚点 | `node tools/check.js route-isolation` |
+| 反向量测 | 反向选点保留长度并返回反向像素 | 方向改变后叠图和测量值仍相符 | `node tools/check.js route-reversal` |
+
 ## 接口
 
 `GET /api/vein-atlas/demo` 返回示例。`POST /api/vein-atlas/run` 接收 `application/json`，参数越界或不满足领域约束时返回 `422`，畸形 JSON 返回 `400`。
 
 项目不引入通用测试套件。每项生产检查从示例和固定变体驱动已有业务入口。
+
+`GET /api/vein-atlas/analysis-example` 提供「沿脉测距」示例。`POST /api/vein-atlas/analysis` 执行分析并返回结果。
